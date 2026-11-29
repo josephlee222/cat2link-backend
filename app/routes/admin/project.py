@@ -1,9 +1,14 @@
-from flask import Blueprint, jsonify
+import os
+import uuid
+from werkzeug.utils import secure_filename
+from flask import Blueprint, jsonify, request
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField
+from flask import Blueprint, current_app, jsonify, request
 from wtforms.validators import DataRequired, Length, Email
 from app.extensions import db
 from app.models.Project import Project
+from app.models.Media import Media
 from sqlalchemy import select
 from app.decorators import admin_auth_required
 from app.common import generate_error_response
@@ -91,3 +96,65 @@ def update_project(project_id):
             return generate_error_response("Project not found", 404)
 
     return generate_error_response("Validation failed", 400, errors=form.errors)
+
+
+@adminProjectRoutes.route("/<int:project_id>/thumbnail/<int:media_id>", methods=["POST"])
+@admin_auth_required
+def set_project_thumbnail(project_id, media_id):
+    stmt = select(Project).where(Project.id == project_id)
+    project = db.session.execute(stmt).scalar_one_or_none()
+
+    if not project:
+        return generate_error_response("Project not found", 404)
+
+    stmt = select(Media).where(Media.id == media_id, Media.project_id == project_id)
+
+    if project.thumbnail_media:
+        current_thumbnail_stmt = select(Media).where(Media.project_id == project.id, Media.id == project.thumbnail_media.id)
+        current_thumbnail = db.session.execute(current_thumbnail_stmt).scalar_one_or_none()
+        if current_thumbnail:
+            current_thumbnail.is_thumbnail = False
+            db.session.commit()
+    media = db.session.execute(stmt).scalar_one_or_none()
+
+    if not media:
+        return generate_error_response("Media not found", 404)
+
+    media.is_thumbnail = True
+    db.session.commit()
+
+    return jsonify({"status": "success", "project": project.get_summary()}), 200
+
+
+
+@adminProjectRoutes.route("/<int:project_id>/media", methods=["POST"])
+@admin_auth_required
+def upload_project_media(project_id):
+    stmt = select(Project).where(Project.id == project_id)
+    project = db.session.execute(stmt).scalar_one_or_none()
+
+    if not project:
+        return generate_error_response("Project not found", 404)
+
+    if "filepond" not in request.files:
+        return generate_error_response("No media files provided", 400)
+
+    media = request.files["filepond"]
+    upload_dir = current_app.config["UPLOAD_FOLDER"] + "/projects"
+    os.makedirs(upload_dir, exist_ok=True)
+
+
+    filename = f"{uuid.uuid4().hex}_{secure_filename(media.filename)}"
+    file_path = os.path.join(upload_dir, filename)
+    media.save(file_path)
+
+    media_record = Media(
+        project_id=project.id,
+        url=filename,
+        alt_text="Project Screenshot"
+    )
+    db.session.add(media_record)
+    db.session.commit()
+
+    return jsonify({"status": "success", "media": media_record.get_summary()}), 201
+    

@@ -1,6 +1,6 @@
 import os
 
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, current_app, jsonify, send_file
 from app.extensions import db
 from app.models.Project import Project
 from sqlalchemy import select
@@ -33,15 +33,23 @@ def get_project_thumbnail(project_id):
     project = db.session.execute(stmt).scalar_one_or_none()
 
     if project and project.thumbnail_media:
-        upload_dir = current_app.config["UPLOAD_FOLDER"]
+        upload_dir = current_app.config["UPLOAD_FOLDER"] + "/projects"
         filename = project.thumbnail_media.url  # Assuming the URL is the filename
         file_path = os.path.join(upload_dir, filename)
         print(f"Looking for file at: {file_path}")
         if os.path.exists(file_path):
-            from flask import send_file
             return send_file(file_path)
         return jsonify({"error": "File not found"}), 404
     elif project:
         return jsonify({"error": "Thumbnail not found"}), 404
     else:
         return jsonify({"error": "Project not found"}), 404
+
+
+@projectRoutes.route("/media/<string:filename>", methods=["GET"])
+def get_media(filename):
+    upload_dir = current_app.config["UPLOAD_FOLDER"] + "/projects"
+    file_path = os.path.join(upload_dir, filename)
+    if os.path.exists(file_path):
+        return send_file(file_path)
+    return jsonify({"error": "File not found"}), 404

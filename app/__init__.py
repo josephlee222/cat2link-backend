@@ -88,6 +88,9 @@ def create_app():
 
         if hasattr(e, "code") and e.code == 404:
             return generate_error_response("Resource not found", 404)
+
+        if hasattr(e, "code") and e.code == 405:
+            return generate_error_response("This method is not allowed", 405)
         
         app.logger.error(f"Server error: {e}")
         return generate_error_response("Server error has occured!", 500)
