@@ -12,7 +12,8 @@ http:
       {
         "username": "joseph222",
         "email": "facebooklee52@gmail.com",
-        "password": "test1234"
+        "password": "test1234",
+        "role": "user"
       }
   auth: inherit
 
@@ -21,3 +22,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

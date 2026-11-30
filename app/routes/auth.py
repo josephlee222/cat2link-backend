@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from flask_wtf import FlaskForm
 from wtforms import StringField
 from wtforms.validators import DataRequired, Length, Email
@@ -30,7 +30,10 @@ def login():
 
                 # create cookie for refresh token
                 response = jsonify({"status": "success", "access_token": access_token, "user": user.get_profile()})
-                response.set_cookie("refresh_token", refresh_token, httponly=True, path="/auth/refresh", secure=True, samesite="Strict")
+                if current_app.debug:
+                    response.set_cookie("refresh_token", refresh_token, httponly=True, path="/auth/refresh", secure=False, samesite="Lax", max_age= 60 * 60 * 24 * 7)
+                else:
+                    response.set_cookie("refresh_token", refresh_token, httponly=True, path="/auth/refresh", secure=True, samesite="Strict", max_age= 60 * 60 * 24 * 7)
                 return response, 200
             else:
                 return generate_error_response("Username or password is incorrect", 401)
@@ -59,5 +62,5 @@ def refresh():
 @authRoutes.route('/logout', methods=['GET'])
 def logout():
     response = jsonify({"status": "success"})
-    response.set_cookie("refresh_token", "", expires=0, httponly=True, path="/auth/refresh", secure=True, samesite="Strict")
+    response.set_cookie("refresh_token", "", httponly=True, path="/auth/refresh", secure=True, samesite="Lax", max_age=0)
     return response, 200
