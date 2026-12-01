@@ -69,6 +69,12 @@ def delete_project(project_id):
     stmt = select(Project).where(Project.id == project_id)
     project = db.session.execute(stmt).scalar_one_or_none()
     if project:
+        # delete the media files associated with the project from the filesystem
+        for media in project.media:
+            file_path = os.path.join(current_app.config["UPLOAD_FOLDER"] + "/projects", media.url)
+            if os.path.exists(file_path):
+                os.remove(file_path)
+
         db.session.delete(project)
         db.session.commit()
         return jsonify({"status": "success"}), 200
@@ -157,4 +163,31 @@ def upload_project_media(project_id):
     db.session.commit()
 
     return jsonify({"status": "success", "media": media_record.get_summary()}), 201
+
+
+@adminProjectRoutes.route("/<int:project_id>/media/<int:media_id>", methods=["DELETE"])
+@admin_auth_required
+def delete_project_media(project_id, media_id):
+    stmt = select(Project).where(Project.id == project_id)
+    project = db.session.execute(stmt).scalar_one_or_none()
+
+    if not project:
+        return generate_error_response("Project not found", 404)
+
+    stmt = select(Media).where(Media.id == media_id, Media.project_id == project_id)
+    media = db.session.execute(stmt).scalar_one_or_none()
+
+    if not media:
+        return generate_error_response("Media not found", 404)
+
+
+    # delete the media file from the filesystem
+    file_path = os.path.join(current_app.config["UPLOAD_FOLDER"] + "/projects", media.url)
+    if os.path.exists(file_path):
+        os.remove(file_path)
+
+    db.session.delete(media)
+    db.session.commit()
+
+    return jsonify({"status": "success", "project": project.get_summary()}), 200
     

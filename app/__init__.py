@@ -7,6 +7,7 @@ from flask_jwt_extended import JWTManager
 from datetime import timedelta
 from app.common import generate_error_response
 from flask_cors import CORS
+from sqlalchemy import Engine, event
 
 import app.models
 from app.models.User import User
@@ -20,7 +21,6 @@ from app.routes.media import mediaRoutes
 from app.routes.auth import authRoutes
 from app.routes.project import projectRoutes
 from app.routes.category import categoryRoutes
-
 
 def create_app():
     load_dotenv()
@@ -70,10 +70,10 @@ def create_app():
     jwt.init_app(app)
 
     # Configure CORS for the app
-    CORS(app, origins=[os.environ.get("CORS_ORIGIN"), "http://localhost:5173"], supports_credentials=True, allow_headers=["Content-Type", "Authorization"], methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
+    CORS(app, origins=[os.environ.get("CORS_ORIGIN"), "http://localhost:5173", "http://localhost:4173"], supports_credentials=True, allow_headers=["Content-Type", "Authorization"], methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
 
     # Initialisation tasks if required
-    # initialize_app()
+    initialize_app()
 
     app.register_blueprint(userRoutes, url_prefix="/admin/users")
     app.register_blueprint(adminProjectRoutes, url_prefix="/admin/projects")

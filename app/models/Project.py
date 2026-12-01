@@ -11,7 +11,7 @@ class Project(db.Model):
     year = db.Column(db.Integer, nullable=False, default=2024)
     category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)
     category = db.relationship('Category', back_populates='projects')
-    media = db.relationship('Media', back_populates='projects')
+    media = db.relationship('Media', back_populates='projects', cascade='all, delete-orphan')
     thumbnail_media = db.relationship('Media', primaryjoin='and_(Project.id==Media.project_id, Media.is_thumbnail==True)', uselist=False, viewonly=True)
 
     def get_info(self):
