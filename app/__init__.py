@@ -7,16 +7,16 @@ from flask_jwt_extended import JWTManager
 from datetime import timedelta
 from app.common import generate_error_response
 from flask_cors import CORS
-from sqlalchemy import Engine, event
 
 import app.models
-from app.models.User import User
 from app.models.Category import Category
+from app.models.User import User
 
 #Import Routes
 from app.routes.admin.user import userRoutes
 from app.routes.admin.project import adminProjectRoutes
 from app.routes.admin.media import adminMediaRoutes
+from app.routes.admin.category import adminCategoryRoutes
 from app.routes.media import mediaRoutes
 from app.routes.auth import authRoutes
 from app.routes.project import projectRoutes
@@ -82,6 +82,7 @@ def create_app():
     app.register_blueprint(adminMediaRoutes, url_prefix="/admin/media")
     app.register_blueprint(mediaRoutes, url_prefix="/media")
     app.register_blueprint(categoryRoutes, url_prefix="/categories")
+    app.register_blueprint(adminCategoryRoutes, url_prefix="/admin/categories")
 
     @app.errorhandler(Exception)
     def internal_server_error(e):

@@ -19,7 +19,8 @@ class Category(db.Model):
     def get_summary(self):
         return {
             "id": self.id,
-            "name": self.name
+            "name": self.name,
+            "projects_count": len(self.projects)
         }
 
     def __repr__(self):

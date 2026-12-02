@@ -9,7 +9,7 @@ class Project(db.Model):
     short_description = db.Column(db.Text(), nullable=False, default="Project short description")
     url = db.Column(db.String(1024), nullable=False)
     year = db.Column(db.Integer, nullable=False, default=2024)
-    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)
+    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=True)
     category = db.relationship('Category', back_populates='projects')
     media = db.relationship('Media', back_populates='projects', cascade='all, delete-orphan')
     thumbnail_media = db.relationship('Media', primaryjoin='and_(Project.id==Media.project_id, Media.is_thumbnail==True)', uselist=False, viewonly=True)
