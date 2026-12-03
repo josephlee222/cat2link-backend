@@ -93,7 +93,7 @@ def create_app():
         if hasattr(e, "code") and e.code == 405:
             return generate_error_response("This method is not allowed", 405)
         
-        app.logger.error(f"Server error: {e}")
+        app.logger.error("An unexpected error occurred", exc_info=e)
         return generate_error_response("Server error has occured!", 500)
 
     # Migrate/Update db

@@ -12,6 +12,7 @@ from app.models.Media import Media
 from sqlalchemy import select
 from app.decorators import admin_auth_required
 from app.common import generate_error_response
+from PIL import Image, ImageOps
 
 adminProjectRoutes = Blueprint("admin_project", __name__)
 
@@ -149,10 +150,21 @@ def upload_project_media(project_id):
     upload_dir = current_app.config["UPLOAD_FOLDER"] + "/projects"
     os.makedirs(upload_dir, exist_ok=True)
 
+    # Validate that the uploaded file is an image
+    try:
+        with Image.open(media) as img:
+            img.verify()
+        
+        media.seek(0)
 
-    filename = f"{uuid.uuid4().hex}_{secure_filename(media.filename)}"
-    file_path = os.path.join(upload_dir, filename)
-    media.save(file_path)
+        with Image.open(media) as img:
+            filename = f"{uuid.uuid4().hex}.webp"
+            file_path = os.path.join(upload_dir, filename)
+            img = img.convert("RGBA")
+            img = ImageOps.exif_transpose(img)
+            img.save(file_path, "WEBP", quality=80, method=6)
+    except (IOError, SyntaxError) as e:
+        return generate_error_response("Invalid image file", 400)
 
     media_record = Media(
         project_id=project.id,
