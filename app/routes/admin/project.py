@@ -162,7 +162,7 @@ def upload_project_media(project_id):
             file_path = os.path.join(upload_dir, filename)
             img = img.convert("RGBA")
             img = ImageOps.exif_transpose(img)
-            img.save(file_path, "WEBP", quality=80, method=6)
+            img.save(file_path, "WEBP", quality=80, optimize=True, method=6)
     except (IOError, SyntaxError) as e:
         return generate_error_response("Invalid image file", 400)
 
