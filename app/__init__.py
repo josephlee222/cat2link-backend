@@ -22,7 +22,7 @@ from app.routes.auth import authRoutes
 from app.routes.project import projectRoutes
 from app.routes.category import categoryRoutes
 
-def create_app():
+def create_app(initialize_data=True):
     load_dotenv()
     app = Flask(__name__)
     print(f"Project root path: {app.root_path}")
@@ -73,7 +73,8 @@ def create_app():
     CORS(app, origins=[os.environ.get("CORS_ORIGIN"), "http://localhost:5173", "http://localhost:4173"], supports_credentials=True, allow_headers=["Content-Type", "Authorization"], methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
 
     # Initialisation tasks if required
-    initialize_app()
+    if initialize_data:
+        initialize_app()
 
     app.register_blueprint(userRoutes, url_prefix="/admin/users")
     app.register_blueprint(adminProjectRoutes, url_prefix="/admin/projects")

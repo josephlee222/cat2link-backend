@@ -1,0 +1,11 @@
+.git
+.venv
+.vscode
+.env
+.env.*
+*.pem
+*.key
+__pycache__
+*.py[cod]
+instance
+uploads
