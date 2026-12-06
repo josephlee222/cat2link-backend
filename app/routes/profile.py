@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from app.extensions import db
 from app.models.User import User
 from sqlalchemy import select

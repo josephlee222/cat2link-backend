@@ -1,7 +1,6 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from app.extensions import db
 from app.models.Category import Category
-from app.models.Project import Project
 from sqlalchemy import select
 from flask_wtf import FlaskForm
 from wtforms import StringField

@@ -1,11 +1,10 @@
 import os
 import uuid
-from werkzeug.utils import secure_filename
 from flask import Blueprint, jsonify, request
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField
-from flask import Blueprint, current_app, jsonify, request
-from wtforms.validators import DataRequired, Length, Email
+from flask import current_app
+from wtforms.validators import DataRequired, Length
 from app.extensions import db
 from app.models.Project import Project
 from app.models.Media import Media
@@ -165,7 +164,7 @@ def upload_project_media(project_id):
             img = img.convert("RGBA")
             img = ImageOps.exif_transpose(img)
             img.save(file_path, "WEBP", quality=80, optimize=True, method=6)
-    except (IOError, SyntaxError) as e:
+    except (IOError, SyntaxError):
         return generate_error_response("Invalid image file", 400)
 
     media_record = Media(

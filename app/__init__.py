@@ -3,12 +3,11 @@ from dotenv import load_dotenv
 from flask import Flask
 from flask_migrate import Migrate
 from app.extensions import db, jwt
-from flask_jwt_extended import JWTManager
 from datetime import timedelta
 from app.common import generate_error_response
 from flask_cors import CORS
 
-import app.models
+import app.models  # noqa: F401 -- registers every model with SQLAlchemy
 from app.models.Category import Category
 from app.models.User import User
 

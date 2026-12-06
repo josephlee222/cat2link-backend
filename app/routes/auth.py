@@ -1,11 +1,10 @@
 from flask import Blueprint, jsonify, request, current_app
 from flask_wtf import FlaskForm
 from wtforms import StringField
-from wtforms.validators import DataRequired, Length, Email
+from wtforms.validators import DataRequired, Length
 from app.extensions import db
 from app.models.User import User
-from sqlalchemy import select
-from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity, create_access_token, create_refresh_token
+from flask_jwt_extended import jwt_required, get_jwt_identity, create_access_token, create_refresh_token
 from app.common import generate_error_response
 
 authRoutes = Blueprint("auth", __name__)
