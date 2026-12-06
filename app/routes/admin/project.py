@@ -13,6 +13,7 @@ from sqlalchemy import select
 from app.decorators import admin_auth_required
 from app.common import generate_error_response
 from PIL import Image, ImageOps
+from app.images import delete_resized_variants
 
 adminProjectRoutes = Blueprint("admin_project", __name__)
 
@@ -75,6 +76,7 @@ def delete_project(project_id):
             file_path = os.path.join(current_app.config["UPLOAD_FOLDER"] + "/projects", media.url)
             if os.path.exists(file_path):
                 os.remove(file_path)
+            delete_resized_variants(file_path)
 
         db.session.delete(project)
         db.session.commit()
@@ -197,6 +199,7 @@ def delete_project_media(project_id, media_id):
     file_path = os.path.join(current_app.config["UPLOAD_FOLDER"] + "/projects", media.url)
     if os.path.exists(file_path):
         os.remove(file_path)
+    delete_resized_variants(file_path)
 
     db.session.delete(media)
     db.session.commit()
