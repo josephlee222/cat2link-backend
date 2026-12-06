@@ -1,7 +1,6 @@
 from flask import Blueprint, jsonify
 from app.extensions import db
 from app.models.Category import Category
-from app.models.Project import Project
 from sqlalchemy import select
 
 categoryRoutes = Blueprint("category", __name__)

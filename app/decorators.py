@@ -1,5 +1,5 @@
 from functools import wraps
-from flask_jwt_extended import jwt_required, get_jwt_identity, verify_jwt_in_request, get_jwt
+from flask_jwt_extended import verify_jwt_in_request, get_jwt
 
 
 # Decorator to check user have a valid JWT token
